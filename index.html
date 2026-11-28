@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillTailor | Instant Resume Buddy</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--card:#fffaf3;--peach:#f58f7c;--mint:#78d9b5;--ink:#3b2f2f;--line:#ecd9c6;--sky:#d6eaf7;--cork:#c98f55}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#efd5be,#f9eadc);min-height:100vh}
+.app{max-width:1200px;margin:auto;background:var(--card);border-radius:24px;box-shadow:0 20px 50px rgba(120,80,40,.2);overflow:hidden}
+header{padding:16px 24px;border-bottom:1px solid var(--line);font-weight:800;font-size:18px}
+header span{font-weight:400;margin-left:8px;padding-left:10px;border-left:1px solid var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1.15fr}
+.left{padding:24px;border-right:1px solid var(--line)}
+.right{padding:24px;background:#fbf1e6}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.left{border:0}body{padding:10px}}
+h2{margin:0 0 12px;font-size:20px}
+.drop{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.bot{font-size:46px}
+.btn{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;color:#fff;background:var(--peach);box-shadow:0 4px 0 #d9715d}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d9715d}
+.btn:focus-visible,textarea:focus-visible,#hl:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.btn.mint{background:var(--mint);color:#134e3a;box-shadow:0 4px 0 #52b891;width:100%;font-size:20px;padding:16px;margin-top:16px}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line);border:1px solid var(--line);padding:9px 16px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:wait}
+#fname{font-size:14px;word-break:break-all}
+textarea{width:100%;height:230px;padding:14px;border:6px solid var(--cork);border-radius:14px;font:15px/1.5 Nunito,sans-serif;resize:vertical;background:#fff}
+.note{font-size:13px;text-align:center;margin:10px 0 0}
+#msg{color:#b42318;font-weight:700;min-height:20px;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.stats{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:var(--sky);border-radius:14px;padding:10px 16px;margin-bottom:14px;font-weight:800}
+.stats b{font-size:24px;display:block}
+.stats label{margin-left:auto;display:flex;gap:8px;align-items:center;cursor:pointer}
+#paper{background:#fff;border-radius:6px;padding:36px 40px;min-height:420px;font:13px/1.45 'Source Serif 4',Georgia,serif;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+#paper h1{font-size:24px;margin:0 0 2px}
+#paper h3{font-size:14px;margin:16px 0 6px;border-bottom:1px solid #222;padding-bottom:2px}
+#paper .row{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-top:8px}
+#paper ul{margin:4px 0 0;padding-left:20px}
+#paper p{margin:3px 0}
+#paper a{color:#1a56a0}
+mark{background:#cfe8ff;padding:0 2px;border-radius:3px}
+.empty{color:#8a7a6a;text-align:center;padding-top:150px;font-family:Nunito,sans-serif}
+@media print{body{background:#fff;padding:0}.app>header,.left,.top,.stats{display:none}.cols,.app{display:block;box-shadow:none}.right{padding:0;background:#fff}#paper{box-shadow:none;padding:0}mark{background:none}@page{margin:16mm}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>SkillTailor<span>Instant Resume Buddy</span></header>
+<div class="cols">
+<section class="left">
+  <h2>1. Upload &amp; Paste</h2>
+  <div class="drop">
+    <div class="bot" aria-hidden="true">🤖</div>
+    <div><button class="btn" id="pick" type="button">Upload resume</button>
+    <input type="file" id="file" accept=".pdf,.docx,.txt" hidden>
+    <div id="fname">PDF, DOCX or TXT</div></div>
+  </div>
+  <h2 style="margin-top:22px">2. Job description</h2>
+  <textarea id="jd" aria-label="Job description" placeholder="Paste the full job description here"></textarea>
+  <button class="btn mint" id="go" type="button">Generate my resume ✨</button>
+  <p class="note">Nothing is saved. Your text is sent once to the AI to write the resume, then discarded. No account needed.</p>
+  <div id="msg" role="alert"></div>
+</section>
+<section class="right">
+  <div class="top"><h2 style="margin:0">3. Review &amp; download</h2>
+    <div><button class="btn alt" id="pdf" type="button" disabled>Download PDF</button>
+    <button class="btn alt" id="docx" type="button" disabled>Download DOCX</button></div></div>
+  <div class="stats"><div>ATS match<b id="score">–</b></div><div>Keywords matched<b id="kws">–</b></div>
+    <label><input type="checkbox" id="hl" checked> Highlight keywords</label></div>
+  <div id="paper"><div class="empty">Your tailored resume will appear here.<br>You can edit the text directly before downloading PDF.</div></div>
+</section>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let text='',links=[],R=null,KW=[];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const safe=u=>/^(https?:|mailto:)/i.test(u||'');
+const U=id=>{const u=links[parseInt(String(id).replace(/\D/g,''))-1];return safe(u)?u:null};
+const label=u=>u.replace(/^(https?:\/\/|mailto:)(www\.)?/i,'').replace(/\/$/,'');
+const err=m=>$('msg').textContent=m||'';
+
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0]; if(!f)return; err(); $('fname').textContent='Reading '+f.name+'…';
+  const L=new Set();
+  try{
+    if(/\.pdf$/i.test(f.name)){
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise; text='';
+      for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);
+        text+=(await p.getTextContent()).items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n';
+        (await p.getAnnotations()).forEach(a=>a.url&&L.add(a.url));}
+    }else if(/\.docx$/i.test(f.name)){
+      const h=(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()})).value;
+      const d=new DOMParser().parseFromString(h.replace(/<\/(p|li|h\d)>/g,'\n$&'),'text/html');
+      d.querySelectorAll('a[href]').forEach(a=>L.add(a.href)); text=d.body.textContent;
+    }else text=await f.text();
+    (text.match(/(?:https?:\/\/|www\.)[^\s)>,]+|(?:linkedin\.com|github\.com)\/[^\s)>,]+/gi)||[]).forEach(u=>L.add(/^http/i.test(u)?u:'https://'+u));
+    (text.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g)||[]).forEach(m=>L.add('mailto:'+m));
+    links=[...L].filter(safe).slice(0,15);
+    if(text.trim().length<80) throw new Error('empty');
+    $('fname').textContent=f.name+' ('+links.length+' links found)';
+  }catch(x){text='';$('fname').textContent='PDF, DOCX or TXT';err('Could not read text from that file. Scanned PDFs need to be exported as text, or use DOCX/TXT.');}
+};
+
+$('go').onclick=async()=>{
+  err(); if(!text)return err('Upload your resume first.');
+  const jd=$('jd').value.trim(); if(jd.length<80)return err('Paste the full job description.');
+  $('go').disabled=true; $('go').textContent='Tailoring…';
+  try{
+    const r=await fetch('/api/tailor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({resume:text,jd,links})});
+    const j=await r.json(); if(!r.ok)throw new Error(j.error||'Something went wrong');
+    R=j; KW=[...new Set((j.job_keywords||[]).map(String))].slice(0,30); render();
+    $('pdf').disabled=$('docx').disabled=false;
+  }catch(x){err(x.message)}
+  $('go').disabled=false; $('go').textContent='Generate my resume ✨';
+};
+
+function render(){
+  const c=R.contact||{}, a=(R.contact?.links||[]).map(U).filter(Boolean);
+  const lk=u=>`<a href="${esc(u)}">${esc(label(u))}</a>`;
+  const sec=(t,b)=>b?`<h3>${t}</h3>${b}`:'';
+  const ul=b=>b&&b.length?'<ul>'+b.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
+  let h=`<h1>${esc(c.name)}</h1><p>${[c.email,c.phone,c.location].filter(Boolean).map(esc).join(' | ')}${a.length?' | '+a.map(lk).join(' | '):''}</p>`;
+  h+=sec('Summary',R.summary&&`<p>${esc(R.summary)}</p>`);
+  h+=sec('Experience',(R.experience||[]).map(e=>`<div class="row"><span>${esc(e.title)}, ${esc(e.company)}</span><span>${esc(e.dates)}</span></div>${ul(e.bullets)}`).join(''));
+  h+=sec('Projects',(R.projects||[]).map(p=>{const u=U(p.link);return `<div class="row"><span>${esc(p.name)}</span><span>${u?lk(u):''}</span></div>${ul(p.bullets)}`}).join(''));
+  h+=sec('Skills',R.skills?.length&&`<p>${R.skills.map(esc).join(', ')}</p>`);
+  h+=sec('Education',(R.education||[]).map(e=>`<div class="row"><span>${esc(e.degree)}, ${esc(e.school)}</span><span>${esc(e.dates)}</span></div>`).join(''));
+  $('paper').innerHTML=h; $('paper').contentEditable='true'; highlight();
+  const low=$('paper').textContent.toLowerCase(), hit=KW.filter(k=>low.includes(k.toLowerCase())).length;
+  $('kws').textContent=hit+' / '+KW.length; $('score').textContent=KW.length?Math.round(hit/KW.length*100)+'%':'–';
+}
+function highlight(){
+  const p=$('paper'); if(!$('hl').checked||!KW.length)return;
+  const re=new RegExp('('+KW.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),n=[]; while(w.nextNode())n.push(w.currentNode);
+  n.forEach(t=>{re.lastIndex=0; if(!re.test(t.data))return; const s=document.createElement('span');
+    s.innerHTML=esc(t.data).replace(re,'<mark>$1</mark>'); t.replaceWith(...s.childNodes);});
+}
+$('hl').onchange=()=>{if(!R)return;const edited=$('paper').innerHTML;render();};
+$('pdf').onclick=()=>{const m=[...document.querySelectorAll('mark')];m.forEach(x=>x.style.background='none');window.print();m.forEach(x=>x.style.background='')};
+
+$('docx').onclick=async()=>{
+  const D=docx,P=(ch,o={})=>new D.Paragraph({children:ch,spacing:{after:60},...o}),T=(t,o={})=>new D.TextRun({text:String(t??''),font:'Calibri',size:21,...o});
+  const H=t=>P([T(t.toUpperCase(),{bold:true,size:23})],{spacing:{before:200,after:80},border:{bottom:{style:D.BorderStyle.SINGLE,size:6,color:'222222',space:1}}});
+  const link=u=>new D.ExternalHyperlink({link:u,children:[T(label(u),{color:'1A56A0',underline:{}})]});
+  const B=b=>(b||[]).map(x=>P([T(x)],{bullet:{level:0}}));
+  const c=R.contact||{},a=(c.links||[]).map(U).filter(Boolean),kids=[];
+  kids.push(P([T(c.name,{bold:true,size:36})]));
+  const info=[c.email,c.phone,c.location].filter(Boolean).join(' | '), line=[T(info)];
+  a.forEach((u,i)=>{line.push(T(info||i?' | ':''),link(u))}); kids.push(P(line));
+  if(R.summary)kids.push(H('Summary'),P([T(R.summary)]));
+  if(R.experience?.length){kids.push(H('Experience'));R.experience.forEach(e=>kids.push(P([T(e.title+', '+e.company,{bold:true}),T('   '+(e.dates||''))]),...B(e.bullets)))}
+  if(R.projects?.length){kids.push(H('Projects'));R.projects.forEach(p=>{const u=U(p.link);kids.push(P([T(p.name,{bold:true}),...(u?[T('  '),link(u)]:[])]),...B(p.bullets))})}
+  if(R.skills?.length)kids.push(H('Skills'),P([T(R.skills.join(', '))]));
+  if(R.education?.length){kids.push(H('Education'));R.education.forEach(e=>kids.push(P([T(e.degree+', '+e.school,{bold:true}),T('   '+(e.dates||''))])))}
+  const blob=await D.Packer.toBlob(new D.Document({sections:[{properties:{page:{margin:{top:900,bottom:900,left:1000,right:1000}}},children:kids}]}));
+  const a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download=(c.name||'resume').replace(/\W+/g,'_')+'_tailored.docx';a2.click();
+};
+</script>
+</body>
+</html>
