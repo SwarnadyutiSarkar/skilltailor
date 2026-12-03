@@ -36,14 +36,21 @@ module.exports = async (req, res) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+        reasoning_effort: 'low',
         temperature: 0.3,
         response_format: { type: 'json_object' },
         messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
       }),
     });
     if (r.status === 429) return res.status(429).json({ error: 'Free AI limit reached. Try again in a few minutes.' });
-    if (!r.ok) return res.status(502).json({ error: 'AI service error. Try again.' });
+    if (!r.ok) {
+      const body = await r.text();
+      console.error('Groq error', r.status, body);
+      let msg = 'AI service error.';
+      try { msg += ' ' + JSON.parse(body).error.message; } catch (e) {}
+      return res.status(502).json({ error: msg.slice(0, 300) });
+    }
     const data = await r.json();
     return res.status(200).json(JSON.parse(data.choices[0].message.content));
   } catch (e) {
